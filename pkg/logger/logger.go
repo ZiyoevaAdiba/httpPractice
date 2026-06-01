@@ -1,13 +1,15 @@
-package Logger
+package logger
 
 import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
 
-var L *zap.Logger
+type Logger struct {
+	*zap.Logger
+}
 
-func Init(devMode bool) {
+func New(devMode bool) *Logger {
 	var cfg zap.Config
 	if devMode {
 		cfg = zap.NewDevelopmentConfig()
@@ -18,8 +20,9 @@ func Init(devMode bool) {
 	cfg.EncoderConfig.EncodeTime = zapcore.ISO8601TimeEncoder
 	cfg.OutputPaths = []string{"stdout"}
 	var err error
-	L, err = cfg.Build()
+	logger, err := cfg.Build()
 	if err != nil {
 		panic(err)
 	}
+	return &Logger{logger}
 }

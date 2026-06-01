@@ -1,4 +1,4 @@
-package models
+package myErrors
 
 import (
 	"encoding/json"
