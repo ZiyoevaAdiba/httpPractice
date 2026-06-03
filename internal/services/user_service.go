@@ -2,10 +2,10 @@ package services
 
 import (
 	"errors"
-	"github.com/ZiyoevaAdiba/httpPractice/models"
+	"github.com/ZiyoevaAdiba/httpPractice/internal/models"
+	"github.com/ZiyoevaAdiba/httpPractice/internal/storage"
 	"github.com/ZiyoevaAdiba/httpPractice/pkg/logger"
 	"github.com/ZiyoevaAdiba/httpPractice/pkg/myErrors"
-	"github.com/ZiyoevaAdiba/httpPractice/storage"
 	"go.uber.org/zap"
 )
 

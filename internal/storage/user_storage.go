@@ -2,7 +2,7 @@ package storage
 
 import (
 	"encoding/json"
-	"github.com/ZiyoevaAdiba/httpPractice/models"
+	"github.com/ZiyoevaAdiba/httpPractice/internal/models"
 	"github.com/ZiyoevaAdiba/httpPractice/pkg/logger"
 	"go.uber.org/zap"
 	"os"

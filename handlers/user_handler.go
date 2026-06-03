@@ -2,11 +2,11 @@ package handlers
 
 import (
 	"errors"
-	"github.com/ZiyoevaAdiba/httpPractice/models"
+	"github.com/ZiyoevaAdiba/httpPractice/internal/models"
+	"github.com/ZiyoevaAdiba/httpPractice/internal/services"
+	"github.com/ZiyoevaAdiba/httpPractice/pkg/auditLogger"
 	"github.com/ZiyoevaAdiba/httpPractice/pkg/logger"
 	"github.com/ZiyoevaAdiba/httpPractice/pkg/myErrors"
-	"github.com/ZiyoevaAdiba/httpPractice/services"
-
 	"go.uber.org/zap"
 
 	"encoding/json"
@@ -18,16 +18,18 @@ import (
 type UserHandler struct {
 	service *services.UserService
 	log     *logger.Logger
+	eventCh chan models.Event
 }
 
-func New(service *services.UserService, log *logger.Logger) *UserHandler {
+func New(service *services.UserService, log *logger.Logger, eventCh chan models.Event) *UserHandler {
 	return &UserHandler{
 		service: service,
 		log:     log,
+		eventCh: eventCh,
 	}
 }
 
-func (h *UserHandler) GetUsers(w http.ResponseWriter, _ *http.Request) {
+func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 	// getting all users from the storage
 	allUsers, err := h.service.GetAll()
 	if err != nil {
@@ -44,6 +46,8 @@ func (h *UserHandler) GetUsers(w http.ResponseWriter, _ *http.Request) {
 		fmt.Println("error writing response", err)
 		return
 	}
+
+	auditLogger.PublishEvent(r, h.eventCh, "GET_USERS")
 }
 
 func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +80,8 @@ func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("error writing response", err)
 		return
 	}
+	auditLogger.PublishEvent(r, h.eventCh, "GET_USER"+strconv.Itoa(id))
+
 }
 
 func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
@@ -97,6 +103,8 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, errDTO.ToString(), http.StatusInternalServerError)
 		return
 	}
+
+	auditLogger.PublishEvent(r, h.eventCh, "CREATE_USER")
 
 	w.WriteHeader(http.StatusCreated)
 }
@@ -125,4 +133,5 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, errDTO.ToString(), http.StatusInternalServerError)
 		return
 	}
+	auditLogger.PublishEvent(r, h.eventCh, "UPDATE_USER")
 }
